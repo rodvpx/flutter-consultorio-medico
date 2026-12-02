@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/medico_view_model.dart';
 import '../viewmodels/paciente_view_model.dart';
+import 'medicos/medico_list_tab.dart';
 import 'pacientes/paciente_list_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -21,6 +23,10 @@ class _HomeScreenState extends State<HomeScreen> {
       final pacientes = context.read<PacienteViewModel>();
       pacientes.limpar();
       pacientes.carregar();
+
+      final medicos = context.read<MedicoViewModel>();
+      medicos.limpar();
+      medicos.carregar();
     });
   }
 
@@ -37,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
               tooltip: 'Sair',
               onPressed: () {
                 context.read<PacienteViewModel>().limpar();
+                context.read<MedicoViewModel>().limpar();
                 context.read<AuthViewModel>().logout();
               },
             ),
@@ -48,35 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        body: const TabBarView(
-          children: [
-            PacienteListTab(),
-            _PlaceholderTab(icon: Icons.medical_services, titulo: 'Médicos'),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  final IconData icon;
-  final String titulo;
-
-  const _PlaceholderTab({required this.icon, required this.titulo});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 64, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(height: 16),
-          Text(titulo, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          const Text('Em construção'),
-        ],
+        body: const TabBarView(children: [PacienteListTab(), MedicoListTab()]),
       ),
     );
   }
