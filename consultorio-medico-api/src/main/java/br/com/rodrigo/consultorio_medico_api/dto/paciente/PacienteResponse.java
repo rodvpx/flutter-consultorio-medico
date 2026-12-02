@@ -9,6 +9,8 @@ public record PacienteResponse(
         UUID id,
         String nome,
         String cpf,
+        String telefone,
+        String endereco,
         LocalDate dataNascimento,
         Paciente.Genero genero
 ) {
