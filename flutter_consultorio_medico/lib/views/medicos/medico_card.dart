@@ -1,0 +1,105 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../models/medico.dart';
+import '../../viewmodels/medico_view_model.dart';
+import 'medico_form_screen.dart';
+
+class MedicoCard extends StatelessWidget {
+  final Medico medico;
+
+  const MedicoCard({super.key, required this.medico});
+
+  @override
+  Widget build(BuildContext context) {
+    final especialidade =
+        medico.especialidade?.label ?? 'Especialidade não informada';
+
+    return Dismissible(
+      key: ValueKey(medico.id), // id único para cada card
+      direction: DismissDirection.horizontal,
+      background: Container(
+        // arrastar para a direita edita
+        color: Colors.blue,
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: const Icon(Icons.edit, color: Colors.white),
+      ),
+      secondaryBackground: Container(
+        // arrastar para a esquerda exclui
+        color: Colors.red,
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: const Icon(Icons.delete, color: Colors.white),
+      ),
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.startToEnd) {
+          await abrirFormularioMedico(context, medico: medico);
+          return false; // editar nunca remove o item da lista
+        }
+
+        final confirmou = await _confirmarExclusao(context, medico.nome);
+        if (confirmou != true || !context.mounted) return false;
+
+        final vm = context.read<MedicoViewModel>();
+        final ok = await vm.excluir(medico.id);
+        if (!context.mounted) return false;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ok
+                  ? '${medico.nome} excluído.'
+                  : (vm.formError ?? 'Falha ao excluir.'),
+            ),
+          ),
+        );
+        return ok; // true remove o item da tela
+      },
+      child: Card(
+        elevation: 3,
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        child: ListTile(
+          leading: Icon(
+            Icons.medical_services,
+            size: 32,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+          title: Text(medico.nome),
+          subtitle: Text(
+            'CRM: ${medico.crm}\n$especialidade\n'
+            '${medico.status ? 'Ativo' : 'Inativo'}',
+          ),
+          isThreeLine: true,
+          trailing: Icon(
+            Icons.circle,
+            size: 12,
+            color: medico.status ? Colors.green : Colors.grey,
+          ),
+          // Alternativa ao gesto de arrastar.
+          onTap: () => abrirFormularioMedico(context, medico: medico),
+        ),
+      ),
+    );
+  }
+}
+
+Future<bool?> _confirmarExclusao(BuildContext context, String nome) {
+  return showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Excluir médico'),
+      content: Text('Deseja excluir $nome? Esta ação não pode ser desfeita.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancelar'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Excluir'),
+        ),
+      ],
+    ),
+  );
+}

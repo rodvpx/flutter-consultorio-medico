@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/api_client.dart';
+import 'services/medico_service.dart';
 import 'services/paciente_service.dart';
 import 'viewmodels/auth_view_model.dart';
+import 'viewmodels/medico_view_model.dart';
 import 'viewmodels/paciente_view_model.dart';
 import 'views/home_screen.dart';
 import 'views/login_screen.dart';
@@ -17,6 +19,9 @@ void main() {
         ChangeNotifierProvider(create: (_) => AuthViewModel(api)),
         ChangeNotifierProvider(
           create: (_) => PacienteViewModel(PacienteService(api)),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => MedicoViewModel(MedicoService(api)),
         ),
       ],
       child: const ConsultorioApp(),
