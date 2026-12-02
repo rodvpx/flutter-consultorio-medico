@@ -233,7 +233,11 @@ Status: `AGENDADA`, `CANCELADA`, `REALIZADA`, `FINALIZADA`.
 
 ### Buscar por paciente
 
-`GET /consulta/paciente/{pacienteId}` (ADMIN, RECEPCIONISTA ou MEDICO). Retorna uma lista de consultas.
+`GET /consulta/paciente/{pacienteId}` (ADMIN ou RECEPCIONISTA). Retorna as consultas do paciente informado.
+
+### Consultas próprias
+
+`GET /consulta/minhas` (MEDICO ou PACIENTE). Não recebe ID de perfil: a API identifica a conta autenticada e retorna somente as consultas vinculadas ao seu cadastro. Para MEDICO, são consultas em que ele está associado; para PACIENTE, as consultas do próprio paciente. Retorna `404` se a conta não tiver um perfil correspondente.
 
 ## Histórico médico
 

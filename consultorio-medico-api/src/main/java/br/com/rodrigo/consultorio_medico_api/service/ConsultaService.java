@@ -6,6 +6,8 @@ import br.com.rodrigo.consultorio_medico_api.entity.Consulta;
 import br.com.rodrigo.consultorio_medico_api.entity.Medico;
 import br.com.rodrigo.consultorio_medico_api.entity.Paciente;
 import br.com.rodrigo.consultorio_medico_api.entity.Recepcionista;
+import br.com.rodrigo.consultorio_medico_api.entity.Role;
+import br.com.rodrigo.consultorio_medico_api.entity.Usuario;
 import br.com.rodrigo.consultorio_medico_api.exception.RecursoNaoEncontradoException;
 import br.com.rodrigo.consultorio_medico_api.exception.RegraDeNegocioException;
 import br.com.rodrigo.consultorio_medico_api.mapper.ConsultaMapper;
@@ -13,6 +15,7 @@ import br.com.rodrigo.consultorio_medico_api.repository.ConsultaRepository;
 import br.com.rodrigo.consultorio_medico_api.repository.MedicoRepository;
 import br.com.rodrigo.consultorio_medico_api.repository.PacienteRepository;
 import br.com.rodrigo.consultorio_medico_api.repository.RecepcionistaRepository;
+import br.com.rodrigo.consultorio_medico_api.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,14 +30,18 @@ public class ConsultaService {
     private final RecepcionistaRepository recepcionistaRepository;
     private final PacienteRepository pacienteRepository;
     private final MedicoRepository medicoRepository;
+    private final UsuarioRepository usuarioRepository;
     private final ConsultaMapper consultaMapper;
 
     @Autowired
-    public ConsultaService(ConsultaRepository consultaRepository, RecepcionistaRepository recepcionistaRepository, PacienteRepository pacienteRepository, MedicoRepository medicoRepository, ConsultaMapper consultaMapper) {
+    public ConsultaService(ConsultaRepository consultaRepository, RecepcionistaRepository recepcionistaRepository,
+                           PacienteRepository pacienteRepository, MedicoRepository medicoRepository,
+                           UsuarioRepository usuarioRepository, ConsultaMapper consultaMapper) {
         this.consultaRepository = consultaRepository;
         this.recepcionistaRepository = recepcionistaRepository;
         this.pacienteRepository = pacienteRepository;
         this.medicoRepository = medicoRepository;
+        this.usuarioRepository = usuarioRepository;
         this.consultaMapper = consultaMapper;
     }
 
@@ -81,6 +88,31 @@ public class ConsultaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Paciente não encontrado."));
 
         List<Consulta> consultas = consultaRepository.findByPaciente(paciente);
+        return consultaMapper.toOutputList(consultas);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ConsultaResponse> buscarMinhasConsultas(String email) {
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
+        Role papel = usuario.getRole() != null ? usuario.getRole() : Role.PACIENTE;
+
+        List<Consulta> consultas = switch (papel) {
+            case PACIENTE -> {
+                Paciente paciente = pacienteRepository.findByUsuario_Id(usuario.getId())
+                        .orElseThrow(() -> new RecursoNaoEncontradoException(
+                                "Perfil de paciente não encontrado."));
+                yield consultaRepository.findByPaciente(paciente);
+            }
+            case MEDICO -> {
+                Medico medico = medicoRepository.findByUsuario_Id(usuario.getId())
+                        .orElseThrow(() -> new RecursoNaoEncontradoException(
+                                "Perfil de médico não encontrado."));
+                yield consultaRepository.findByMedico(medico);
+            }
+            default -> throw new RegraDeNegocioException(
+                    "Este perfil não possui consultas próprias.");
+        };
         return consultaMapper.toOutputList(consultas);
     }
 }
