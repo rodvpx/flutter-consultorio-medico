@@ -24,6 +24,22 @@ Todas as rotas usam JSON e HTTP Basic. As respostas de erro seguem o formato:
 - `409` CPF, CRM ou e-mail duplicado
 - `500` erro inesperado
 
+## Usuário autenticado
+
+`GET /usuario/me` exige HTTP Basic e retorna a identidade associada às credenciais:
+
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440010",
+  "email": "ana@example.com",
+  "papel": "RECEPCIONISTA",
+  "nome": "Ana Silva",
+  "perfilId": "550e8400-e29b-41d4-a716-446655440000"
+}
+```
+
+`id` identifica a conta em `usuarios`; `perfilId` identifica o cadastro de paciente, médico ou recepcionista. `nome` e `perfilId` são `null` para ADMIN ou quando não há cadastro associado. A rota não substitui as restrições de papel dos demais endpoints.
+
 ## Recepcionistas
 
 ### Cadastrar
@@ -44,6 +60,8 @@ Todas as rotas usam JSON e HTTP Basic. As respostas de erro seguem o formato:
 }
 ```
 
+`dataContratacao` pode ser hoje ou uma data passada, mas não pode ser futura.
+
 Resposta `201`:
 
 ```json
@@ -51,6 +69,7 @@ Resposta `201`:
   "id": "550e8400-e29b-41d4-a716-446655440000",
   "nome": "Ana Silva",
   "cpf": "98765432100",
+  "telefone": "(11) 91234-5678",
   "dataContratacao": "2023-06-01",
   "status": true
 }

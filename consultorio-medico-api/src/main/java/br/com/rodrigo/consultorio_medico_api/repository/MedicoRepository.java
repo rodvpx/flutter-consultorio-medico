@@ -24,4 +24,6 @@ public interface MedicoRepository extends JpaRepository<Medico, UUID> {
 
     Optional<Medico> findById(UUID id);
 
+    Optional<Medico> findByUsuario_Id(UUID usuarioId);
+
 }

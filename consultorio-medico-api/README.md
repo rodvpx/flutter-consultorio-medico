@@ -71,6 +71,7 @@ O `.env` não é versionado. Use o `.env.example` como modelo. O ADMIN inicial �
 ## Autenticação e permissões
 
 A API usa HTTP Basic com sessão stateless. As senhas são armazenadas com BCrypt e nunca aparecem nas respostas.
+`GET /usuario/me` retorna o ID da conta, e-mail, papel e, quando há cadastro associado, nome e `perfilId`. O `perfilId` é distinto do ID da conta e é usado como `recepcionistaId` ao agendar uma consulta.
 
 Papéis:
 
@@ -98,6 +99,7 @@ Papéis:
 | Consulta | `POST /consulta/agendar` | ADMIN, RECEPCIONISTA |
 | Consulta | `PUT /consulta/status/{id}` | ADMIN, RECEPCIONISTA |
 | Consulta | `GET /consulta/paciente/{pacienteId}` | ADMIN, RECEPCIONISTA, MEDICO |
+| Usuário | `GET /usuario/me` | Qualquer usuário autenticado |
 | Histórico | `POST /historico-medico/criar/{pacienteId}/{medicoId}/{consultaId}` | MEDICO, ADMIN |
 | Histórico | `GET /historico-medico/paciente/{pacienteId}` | MEDICO, ADMIN |
 | Histórico | `POST /historico-medico/adicionar-exame/{historicoMedicoId}` (obsoleto) | MEDICO, ADMIN |
@@ -128,6 +130,7 @@ As rotas de Swagger (`/swagger-ui/**` e `/v3/api-docs/**`) são públicas. Todas
 | POST | `/consulta/agendar` | Agenda consulta |
 | PUT | `/consulta/status/{id}` | Altera status da consulta |
 | GET | `/consulta/paciente/{pacienteId}` | Lista consultas do paciente |
+| GET | `/usuario/me` | Retorna a identidade do usuário autenticado |
 | POST | `/historico-medico/criar/{pacienteId}/{medicoId}/{consultaId}` | Cria histórico |
 | GET | `/historico-medico/paciente/{pacienteId}` | Lista históricos do paciente com exames |
 | POST | `/historico-medico/adicionar-exame/{historicoMedicoId}` | Adiciona exame ao histórico (obsoleto, use a rota canônica abaixo) |

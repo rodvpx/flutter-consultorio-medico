@@ -133,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                     const SizedBox(height: 32),
                     const Text(
-                      'Use o e-mail e a senha do usuário ADMIN da API.',
+                      'As abas e ações disponíveis dependem do papel da sua conta.',
                       textAlign: TextAlign.center,
                     ),
                   ],

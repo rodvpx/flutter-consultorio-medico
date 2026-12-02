@@ -30,7 +30,7 @@ public class Recepcionista {
     @Pattern(regexp = "\\(\\d{2}\\) \\d{5}-\\d{4}", message = "Formato de telefone inválido. Use (XX) XXXXX-XXXX.")
     private String telefone;
 
-    @Past(message = "A data de contratação deve ser uma data no passado.")
+    @PastOrPresent(message = "A data de contratação não pode ser no futuro.")
     private LocalDate dataContratacao;
 
     private boolean status;

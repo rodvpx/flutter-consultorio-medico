@@ -2,27 +2,42 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/api_client.dart';
+import 'services/consulta_service.dart';
 import 'services/medico_service.dart';
 import 'services/paciente_service.dart';
+import 'services/recepcionista_service.dart';
 import 'viewmodels/auth_view_model.dart';
+import 'viewmodels/consulta_view_model.dart';
 import 'viewmodels/medico_view_model.dart';
 import 'viewmodels/paciente_view_model.dart';
+import 'viewmodels/recepcionista_view_model.dart';
 import 'views/home_screen.dart';
 import 'views/login_screen.dart';
 
 void main() {
   final api = ApiClient();
+  final pacientes = PacienteViewModel(PacienteService(api));
+  final medicos = MedicoViewModel(MedicoService(api));
+  final recepcionistas = RecepcionistaViewModel(RecepcionistaService(api));
+  final consultas = ConsultaViewModel(ConsultaService(api));
+  final auth = AuthViewModel(
+    api,
+    onSessionExpired: () {
+      pacientes.limpar();
+      medicos.limpar();
+      recepcionistas.limpar();
+      consultas.limpar();
+    },
+  );
   runApp(
     MultiProvider(
       providers: [
         Provider<ApiClient>.value(value: api),
-        ChangeNotifierProvider(create: (_) => AuthViewModel(api)),
-        ChangeNotifierProvider(
-          create: (_) => PacienteViewModel(PacienteService(api)),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => MedicoViewModel(MedicoService(api)),
-        ),
+        ChangeNotifierProvider.value(value: auth),
+        ChangeNotifierProvider.value(value: pacientes),
+        ChangeNotifierProvider.value(value: medicos),
+        ChangeNotifierProvider.value(value: recepcionistas),
+        ChangeNotifierProvider.value(value: consultas),
       ],
       child: const ConsultorioApp(),
     ),

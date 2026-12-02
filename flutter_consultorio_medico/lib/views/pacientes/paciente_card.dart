@@ -8,38 +8,58 @@ import 'paciente_form_screen.dart';
 
 class PacienteCard extends StatelessWidget {
   final Paciente paciente;
+  final bool podeEditar;
+  final bool podeExcluir;
 
-  const PacienteCard({super.key, required this.paciente});
+  const PacienteCard({
+    super.key,
+    required this.paciente,
+    required this.podeEditar,
+    required this.podeExcluir,
+  });
 
   @override
   Widget build(BuildContext context) {
     final temTelefone =
         paciente.telefone != null && paciente.telefone!.isNotEmpty;
     final cpfFormatado = Formatters.cpfParaTela(paciente.cpf);
+    final direcao = podeEditar && podeExcluir
+        ? DismissDirection.horizontal
+        : podeEditar
+        ? DismissDirection.startToEnd
+        : podeExcluir
+        ? DismissDirection.endToStart
+        : DismissDirection.none;
 
     return Dismissible(
       key: ValueKey(paciente.id), // id único para cada card
-      direction: DismissDirection.horizontal,
-      background: Container(
-        // arrastar para a direita edita
-        color: Colors.blue,
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: const Icon(Icons.edit, color: Colors.white),
-      ),
-      secondaryBackground: Container(
-        // arrastar para a esquerda exclui
-        color: Colors.red,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: const Icon(Icons.delete, color: Colors.white),
-      ),
+      direction: direcao,
+      background: podeEditar
+          ? Container(
+              // arrastar para a direita edita
+              color: Colors.blue,
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: const Icon(Icons.edit, color: Colors.white),
+            )
+          : const SizedBox.shrink(),
+      secondaryBackground: podeExcluir
+          ? Container(
+              // arrastar para a esquerda exclui
+              color: Colors.red,
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: const Icon(Icons.delete, color: Colors.white),
+            )
+          : const SizedBox.shrink(),
       confirmDismiss: (direction) async {
         if (direction == DismissDirection.startToEnd) {
+          if (!podeEditar) return false;
           await abrirFormularioPaciente(context, paciente: paciente);
           return false; // editar nunca remove o item da lista
         }
 
+        if (!podeExcluir) return false;
         final confirmou = await _confirmarExclusao(context, paciente.nome);
         if (confirmou != true || !context.mounted) return false;
 
@@ -70,9 +90,11 @@ class PacienteCard extends StatelessWidget {
                 : 'CPF: $cpfFormatado',
           ),
           isThreeLine: temTelefone,
-          trailing: const Icon(Icons.chevron_right),
+          trailing: podeEditar ? const Icon(Icons.chevron_right) : null,
           // Alternativa ao gesto de arrastar.
-          onTap: () => abrirFormularioPaciente(context, paciente: paciente),
+          onTap: podeEditar
+              ? () => abrirFormularioPaciente(context, paciente: paciente)
+              : null,
         ),
       ),
     );

@@ -7,6 +7,7 @@ public record RecepcionistaResponse(
         UUID id,
         String nome,
         String cpf,
+        String telefone,
         LocalDate dataContratacao,
         boolean status
 ) {

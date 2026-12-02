@@ -14,6 +14,7 @@ import br.com.rodrigo.consultorio_medico_api.dto.paciente.PacienteRequest;
 import br.com.rodrigo.consultorio_medico_api.dto.paciente.PacienteResponse;
 import br.com.rodrigo.consultorio_medico_api.dto.recepcionista.RecepcionistaRequest;
 import br.com.rodrigo.consultorio_medico_api.dto.recepcionista.RecepcionistaResponse;
+import br.com.rodrigo.consultorio_medico_api.dto.usuario.UsuarioResponse;
 import br.com.rodrigo.consultorio_medico_api.entity.Consulta;
 import br.com.rodrigo.consultorio_medico_api.entity.Medico;
 import br.com.rodrigo.consultorio_medico_api.entity.Paciente;
@@ -23,6 +24,7 @@ import br.com.rodrigo.consultorio_medico_api.service.HistoricoMedicoService;
 import br.com.rodrigo.consultorio_medico_api.service.MedicoService;
 import br.com.rodrigo.consultorio_medico_api.service.PacienteService;
 import br.com.rodrigo.consultorio_medico_api.service.RecepcionistaService;
+import br.com.rodrigo.consultorio_medico_api.service.UsuarioService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,7 +61,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         RecepcionistaController.class,
         ConsultaController.class,
         HistoricoMedicoController.class,
-        ExameMedicoController.class
+        ExameMedicoController.class,
+        UsuarioController.class
 })
 @Import(SecurityConfig.class)
 @ActiveProfiles("test")
@@ -86,12 +89,39 @@ class SegurancaControllersTest {
     @MockitoBean
     private ExameMedicoService exameMedicoService;
 
+    @MockitoBean
+    private UsuarioService usuarioService;
+
     @Test
     void deveRetornar401QuandoNaoHaCredenciais() throws Exception {
         mockMvc.perform(get("/paciente/busca/all"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.mensagem").value("Autenticação necessária."));
+    }
+
+    @Test
+    void deveRetornarPerfilDoUsuarioAutenticado() throws Exception {
+        UUID usuarioId = UUID.randomUUID();
+        UUID perfilId = UUID.randomUUID();
+        when(usuarioService.buscarPorEmail("recepcao@example.com"))
+                .thenReturn(new UsuarioResponse(
+                        usuarioId, "recepcao@example.com", "RECEPCIONISTA", "Ana", perfilId));
+
+        mockMvc.perform(get("/usuario/me")
+                        .with(user("recepcao@example.com").roles("RECEPCIONISTA")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(usuarioId.toString()))
+                .andExpect(jsonPath("$.email").value("recepcao@example.com"))
+                .andExpect(jsonPath("$.papel").value("RECEPCIONISTA"))
+                .andExpect(jsonPath("$.nome").value("Ana"))
+                .andExpect(jsonPath("$.perfilId").value(perfilId.toString()));
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaConsultarPerfil() throws Exception {
+        mockMvc.perform(get("/usuario/me"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -110,7 +140,7 @@ class SegurancaControllersTest {
     void devePermitirAdminCadastrarRecepcionista() throws Exception {
         UUID id = UUID.randomUUID();
         when(recepcionistaService.save(any())).thenReturn(new RecepcionistaResponse(id, "Ana", "98765432100",
-                LocalDate.of(2023, 1, 1), true));
+                "(11) 91234-5678", LocalDate.of(2023, 1, 1), true));
 
         mockMvc.perform(post("/recepcionista/cadastro")
                         .with(user("admin").roles("ADMIN"))
@@ -120,6 +150,7 @@ class SegurancaControllersTest {
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.nome").value("Ana"))
                 .andExpect(jsonPath("$.cpf").value("98765432100"))
+                .andExpect(jsonPath("$.telefone").value("(11) 91234-5678"))
                 .andExpect(jsonPath("$.status").value(true));
 
         ArgumentCaptor<RecepcionistaRequest> captor = ArgumentCaptor.forClass(RecepcionistaRequest.class);
@@ -470,7 +501,7 @@ class SegurancaControllersTest {
     void devePermitirAdminAtualizarRecepcionista() throws Exception {
         UUID id = UUID.randomUUID();
         when(recepcionistaService.update(any(), any())).thenReturn(new RecepcionistaResponse(id,
-                "Ana", "98765432100", LocalDate.of(2023, 1, 1), true));
+                "Ana", "98765432100", "(11) 91234-5678", LocalDate.of(2023, 1, 1), true));
 
         mockMvc.perform(put("/recepcionista/atualizar/{id}", id)
                         .with(user("admin").roles("ADMIN"))
@@ -486,7 +517,7 @@ class SegurancaControllersTest {
     @Test
     void devePermitirAdminBuscarRecepcionistaPorCpf() throws Exception {
         when(recepcionistaService.findByCpf("98765432100")).thenReturn(new RecepcionistaResponse(UUID.randomUUID(),
-                "Ana", "98765432100", LocalDate.of(2023, 1, 1), true));
+                "Ana", "98765432100", null, LocalDate.of(2023, 1, 1), true));
 
         mockMvc.perform(get("/recepcionista/busca/{cpf}", "98765432100")
                         .with(user("admin").roles("ADMIN")))
