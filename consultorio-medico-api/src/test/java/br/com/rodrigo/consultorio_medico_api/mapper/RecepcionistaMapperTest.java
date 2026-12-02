@@ -41,6 +41,7 @@ class RecepcionistaMapperTest {
         entidade.setId(id);
         entidade.setNome("Ana");
         entidade.setCpf("12345678901");
+        entidade.setTelefone("(11) 91234-5678");
         entidade.setDataContratacao(LocalDate.of(2023, 1, 1));
         entidade.setStatus(true);
 
@@ -50,6 +51,7 @@ class RecepcionistaMapperTest {
         // then
         assertThat(response.id()).isEqualTo(id);
         assertThat(response.nome()).isEqualTo("Ana");
+        assertThat(response.telefone()).isEqualTo("(11) 91234-5678");
         assertThat(response.status()).isTrue();
     }
 

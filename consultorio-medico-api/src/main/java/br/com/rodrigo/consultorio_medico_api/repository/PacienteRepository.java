@@ -22,4 +22,6 @@ public interface PacienteRepository extends JpaRepository<Paciente, UUID> {
     List<Paciente> findAll();
 
     Optional<Paciente> findById(UUID id);
+
+    Optional<Paciente> findByUsuario_Id(UUID usuarioId);
 }

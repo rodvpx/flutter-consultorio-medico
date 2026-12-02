@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../viewmodels/auth_view_model.dart';
 import '../../viewmodels/medico_view_model.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
@@ -38,6 +39,9 @@ class _MedicoListTabState extends State<MedicoListTab> {
 
   @override
   Widget build(BuildContext context) {
+    final podeGerenciar =
+        context.watch<AuthViewModel>().usuario?.papel.podeGerenciarMedicos ??
+        false;
     return Scaffold(
       body: Column(
         children: [
@@ -103,8 +107,10 @@ class _MedicoListTabState extends State<MedicoListTab> {
                     itemCount: vm.itens.length,
                     separatorBuilder: (_, _) =>
                         const Divider(thickness: 1, indent: 8, endIndent: 8),
-                    itemBuilder: (context, index) =>
-                        MedicoCard(medico: vm.itens[index]),
+                    itemBuilder: (context, index) => MedicoCard(
+                      medico: vm.itens[index],
+                      podeGerenciar: podeGerenciar,
+                    ),
                   ),
                 );
               },
@@ -112,11 +118,13 @@ class _MedicoListTabState extends State<MedicoListTab> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Novo médico',
-        onPressed: () => abrirFormularioMedico(context),
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: podeGerenciar
+          ? FloatingActionButton(
+              tooltip: 'Novo médico',
+              onPressed: () => abrirFormularioMedico(context),
+              child: const Icon(Icons.add),
+            )
+          : null,
     );
   }
 }

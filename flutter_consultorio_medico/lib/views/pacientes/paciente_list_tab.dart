@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../viewmodels/auth_view_model.dart';
 import '../../viewmodels/paciente_view_model.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
@@ -38,6 +39,7 @@ class _PacienteListTabState extends State<PacienteListTab> {
 
   @override
   Widget build(BuildContext context) {
+    final papel = context.watch<AuthViewModel>().usuario?.papel;
     return Scaffold(
       body: Column(
         children: [
@@ -105,8 +107,11 @@ class _PacienteListTabState extends State<PacienteListTab> {
                     itemCount: vm.itens.length,
                     separatorBuilder: (_, _) =>
                         const Divider(thickness: 1, indent: 8, endIndent: 8),
-                    itemBuilder: (context, index) =>
-                        PacienteCard(paciente: vm.itens[index]),
+                    itemBuilder: (context, index) => PacienteCard(
+                      paciente: vm.itens[index],
+                      podeEditar: papel?.podeCriarOuEditarPacientes ?? false,
+                      podeExcluir: papel?.podeExcluirPacientes ?? false,
+                    ),
                   ),
                 );
               },
@@ -114,11 +119,13 @@ class _PacienteListTabState extends State<PacienteListTab> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Novo paciente',
-        onPressed: () => abrirFormularioPaciente(context),
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: papel?.podeCriarOuEditarPacientes == true
+          ? FloatingActionButton(
+              tooltip: 'Novo paciente',
+              onPressed: () => abrirFormularioPaciente(context),
+              child: const Icon(Icons.add),
+            )
+          : null,
     );
   }
 }

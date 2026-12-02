@@ -7,8 +7,13 @@ import 'medico_form_screen.dart';
 
 class MedicoCard extends StatelessWidget {
   final Medico medico;
+  final bool podeGerenciar;
 
-  const MedicoCard({super.key, required this.medico});
+  const MedicoCard({
+    super.key,
+    required this.medico,
+    required this.podeGerenciar,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,22 +22,29 @@ class MedicoCard extends StatelessWidget {
 
     return Dismissible(
       key: ValueKey(medico.id), // id único para cada card
-      direction: DismissDirection.horizontal,
-      background: Container(
-        // arrastar para a direita edita
-        color: Colors.blue,
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: const Icon(Icons.edit, color: Colors.white),
-      ),
-      secondaryBackground: Container(
-        // arrastar para a esquerda exclui
-        color: Colors.red,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: const Icon(Icons.delete, color: Colors.white),
-      ),
+      direction: podeGerenciar
+          ? DismissDirection.horizontal
+          : DismissDirection.none,
+      background: podeGerenciar
+          ? Container(
+              // arrastar para a direita edita
+              color: Colors.blue,
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: const Icon(Icons.edit, color: Colors.white),
+            )
+          : const SizedBox.shrink(),
+      secondaryBackground: podeGerenciar
+          ? Container(
+              // arrastar para a esquerda exclui
+              color: Colors.red,
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: const Icon(Icons.delete, color: Colors.white),
+            )
+          : const SizedBox.shrink(),
       confirmDismiss: (direction) async {
+        if (!podeGerenciar) return false;
         if (direction == DismissDirection.startToEnd) {
           await abrirFormularioMedico(context, medico: medico);
           return false; // editar nunca remove o item da lista
@@ -71,13 +83,17 @@ class MedicoCard extends StatelessWidget {
             '${medico.status ? 'Ativo' : 'Inativo'}',
           ),
           isThreeLine: true,
-          trailing: Icon(
-            Icons.circle,
-            size: 12,
-            color: medico.status ? Colors.green : Colors.grey,
-          ),
+          trailing: podeGerenciar
+              ? Icon(
+                  Icons.circle,
+                  size: 12,
+                  color: medico.status ? Colors.green : Colors.grey,
+                )
+              : null,
           // Alternativa ao gesto de arrastar.
-          onTap: () => abrirFormularioMedico(context, medico: medico),
+          onTap: podeGerenciar
+              ? () => abrirFormularioMedico(context, medico: medico)
+              : null,
         ),
       ),
     );

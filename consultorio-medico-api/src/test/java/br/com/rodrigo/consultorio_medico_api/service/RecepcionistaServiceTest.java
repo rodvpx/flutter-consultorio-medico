@@ -89,7 +89,7 @@ class RecepcionistaServiceTest {
         RecepcionistaRequest input = criarRequest();
         Recepcionista recepcionista = new Recepcionista();
         RecepcionistaResponse response = new RecepcionistaResponse(java.util.UUID.randomUUID(), "Nome Teste",
-                "12345678901", LocalDate.now(), true);
+                "12345678901", "(12) 34567-8901", LocalDate.now(), true);
 
         when(recepcionistaRepository.existsByCpf(input.cpf())).thenReturn(false);
         when(usuarioRepository.existsByEmail(input.usuario().email())).thenReturn(false);
@@ -126,7 +126,7 @@ class RecepcionistaServiceTest {
         existente.setId(id);
         existente.setCpf(input.cpf());
         RecepcionistaResponse response = new RecepcionistaResponse(id, input.nome(), input.cpf(),
-                input.dataContratacao(), input.status());
+                input.telefone(), input.dataContratacao(), input.status());
 
         when(recepcionistaRepository.findById(id)).thenReturn(Optional.of(existente));
         when(recepcionistaRepository.save(existente)).thenReturn(existente);
@@ -181,7 +181,7 @@ class RecepcionistaServiceTest {
         // given
         Recepcionista recepcionista = new Recepcionista();
         RecepcionistaResponse response = new RecepcionistaResponse(UUID.randomUUID(), "Ana",
-                "12345678901", LocalDate.now(), true);
+                "12345678901", null, LocalDate.now(), true);
 
         when(recepcionistaRepository.findByCpf("12345678901")).thenReturn(Optional.of(recepcionista));
         when(recepcionistaMapper.toOutput(recepcionista)).thenReturn(response);
@@ -209,7 +209,7 @@ class RecepcionistaServiceTest {
         // given
         Recepcionista recepcionista = new Recepcionista();
         RecepcionistaResponse response = new RecepcionistaResponse(UUID.randomUUID(), "Ana",
-                "12345678901", LocalDate.now(), true);
+                "12345678901", null, LocalDate.now(), true);
 
         when(recepcionistaRepository.findAll()).thenReturn(List.of(recepcionista));
         when(recepcionistaMapper.toOutputList(List.of(recepcionista))).thenReturn(List.of(response));

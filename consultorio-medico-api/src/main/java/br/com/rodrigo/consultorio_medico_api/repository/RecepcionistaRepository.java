@@ -23,4 +23,6 @@ public interface RecepcionistaRepository extends JpaRepository<Recepcionista, UU
     List<Recepcionista> findAll();
 
     Optional<Recepcionista> findById(UUID id);
+
+    Optional<Recepcionista> findByUsuario_Id(UUID usuarioId);
 }
