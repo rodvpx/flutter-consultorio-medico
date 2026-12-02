@@ -1,0 +1,15 @@
+# Documentação interna do projeto (não versionada)
+/docs/
+
+# Segredos e variáveis de ambiente
+.env
+.env.*
+!**/.env.example
+
+# Build da API (Maven)
+consultorio-medico-api/target/
+
+# Arquivos de IDE
+.idea/
+*.iml
+.vscode/
