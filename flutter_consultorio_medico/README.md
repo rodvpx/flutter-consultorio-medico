@@ -23,8 +23,8 @@ Para emulador Android, use `flutter run -d <id-do-dispositivo>`. A base URL do e
 
 - **ADMIN:** gerencia pacientes, médicos e recepcionistas; agenda consultas e altera status.
 - **RECEPCIONISTA:** cadastra e edita pacientes; agenda consultas e altera status. Pode consultar médicos, sem ações de edição.
-- **MEDICO:** consulta pacientes, médicos e consultas, sem ações de escrita.
-- **PACIENTE legado:** vê a lista de médicos; não recebe permissões administrativas.
+- **MEDICO:** consulta pacientes e médicos, vê somente a própria agenda e não altera consultas.
+- **PACIENTE:** consulta médicos e vê somente as próprias consultas, em modo de leitura.
 
 O ID da conta e o ID do cadastro de perfil são valores diferentes. O app usa `perfilId` de `/usuario/me` como `recepcionistaId` ao agendar uma consulta como recepcionista. A API continua validando cada ação com suas regras de autorização.
 

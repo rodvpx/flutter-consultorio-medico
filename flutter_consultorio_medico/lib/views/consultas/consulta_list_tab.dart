@@ -23,11 +23,27 @@ class _ConsultaListTabState extends State<ConsultaListTab> {
   String? _pacienteId;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final papel = context.read<AuthViewModel>().usuario!.papel;
+      if (papel == Papel.medico || papel == Papel.paciente) {
+        context.read<ConsultaViewModel>().carregarMinhas();
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final pacientes = context.watch<PacienteViewModel>();
     final usuario = context.watch<AuthViewModel>().usuario!;
     final papel = usuario.papel;
     final consultas = context.watch<ConsultaViewModel>();
+    if (papel == Papel.medico || papel == Papel.paciente) {
+      return _consultasPessoais(consultas, papel);
+    }
+
+    final pacientes = context.watch<PacienteViewModel>();
     if (pacientes.isLoading) return const LoadingView();
     if (pacientes.errorMessage != null) {
       return ErrorView(
@@ -100,33 +116,10 @@ class _ConsultaListTabState extends State<ConsultaListTab> {
                 ? const Center(
                     child: Text('Selecione um paciente para listar consultas.'),
                   )
-                : Consumer<ConsultaViewModel>(
-                    builder: (context, vm, _) {
-                      if (vm.isLoading) return const LoadingView();
-                      if (vm.errorMessage != null) {
-                        return ErrorView(
-                          message: vm.errorMessage!,
-                          onRetry: () => vm.carregar(selecionado),
-                        );
-                      }
-                      if (vm.itens.isEmpty) {
-                        return const EmptyView(
-                          message: 'Nenhuma consulta encontrada.',
-                        );
-                      }
-                      return ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 80),
-                        itemCount: vm.itens.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 4),
-                        itemBuilder: (context, index) {
-                          final consulta = vm.itens[index];
-                          return _ConsultaCard(
-                            consulta: consulta,
-                            podeAlterarStatus: papel.podeGerenciarConsultas,
-                          );
-                        },
-                      );
-                    },
+                : _listaConsultas(
+                    consultas,
+                    papel,
+                    pacienteId: selecionado,
                   ),
           ),
         ],
@@ -157,15 +150,81 @@ class _ConsultaListTabState extends State<ConsultaListTab> {
           : null,
     );
   }
+
+  Widget _consultasPessoais(ConsultaViewModel consultas, Papel papel) {
+    return Scaffold(
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    papel == Papel.medico ? 'Minha agenda' : 'Minhas consultas',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                IconButton.filledTonal(
+                  tooltip: 'Atualizar consultas',
+                  onPressed: consultas.isLoading
+                      ? null
+                      : consultas.carregarMinhas,
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
+            ),
+          ),
+          Expanded(child: _listaConsultas(consultas, papel)),
+        ],
+      ),
+    );
+  }
+
+  Widget _listaConsultas(
+    ConsultaViewModel vm,
+    Papel papel, {
+    String? pacienteId,
+  }) {
+    if (vm.isLoading) return const LoadingView();
+    if (vm.errorMessage != null) {
+      final id = pacienteId;
+      return ErrorView(
+        message: vm.errorMessage!,
+        onRetry: id == null ? vm.carregarMinhas : () => vm.carregar(id),
+      );
+    }
+    if (vm.itens.isEmpty) {
+      return EmptyView(
+        message: papel == Papel.medico
+            ? 'Nenhuma consulta vinculada à sua agenda.'
+            : papel == Papel.paciente
+            ? 'Você ainda não possui consultas agendadas.'
+            : 'Nenhuma consulta encontrada.',
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 80),
+      itemCount: vm.itens.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 4),
+      itemBuilder: (context, index) => _ConsultaCard(
+        consulta: vm.itens[index],
+        podeAlterarStatus: papel.podeGerenciarConsultas,
+        mostrarPaciente: papel == Papel.medico,
+      ),
+    );
+  }
 }
 
 class _ConsultaCard extends StatelessWidget {
   final Consulta consulta;
   final bool podeAlterarStatus;
+  final bool mostrarPaciente;
 
   const _ConsultaCard({
     required this.consulta,
     required this.podeAlterarStatus,
+    this.mostrarPaciente = false,
   });
 
   @override
@@ -174,15 +233,22 @@ class _ConsultaCard extends StatelessWidget {
     final hora =
         '${consulta.dataHora.hour.toString().padLeft(2, '0')}:'
         '${consulta.dataHora.minute.toString().padLeft(2, '0')}';
+    final detalhes = [
+      if (mostrarPaciente) 'Paciente: ${consulta.pacienteNome}',
+      'Status: ${consulta.status.label}',
+      if (consulta.motivoCancelamento != null)
+        'Motivo do cancelamento: ${consulta.motivoCancelamento}',
+      if (consulta.observacoes != null)
+        'Observações: ${consulta.observacoes}',
+    ];
     return Card(
       child: ListTile(
         leading: const Icon(Icons.event),
-        title: Text('${consulta.medicoNome} · $data às $hora'),
-        subtitle: Text(
-          'Status: ${consulta.status.label}'
-          '${consulta.observacoes == null ? '' : '\n${consulta.observacoes}'}',
+        title: Text(
+          '${mostrarPaciente ? consulta.pacienteNome : consulta.medicoNome} · $data às $hora',
         ),
-        isThreeLine: consulta.observacoes != null,
+        subtitle: Text(detalhes.join('\n')),
+        isThreeLine: detalhes.length > 1,
         trailing: podeAlterarStatus
             ? PopupMenuButton<StatusConsulta>(
                 tooltip: 'Alterar status',

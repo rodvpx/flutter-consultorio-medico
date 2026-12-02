@@ -13,6 +13,13 @@ class ConsultaService {
         .toList();
   }
 
+  Future<List<Consulta>> listarMinhas() async {
+    final data = await _api.get('/consulta/minhas') as List<dynamic>;
+    return data
+        .map((e) => Consulta.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<Consulta> agendar(ConsultaRequest request) async {
     final data = await _api.post('/consulta/agendar', request.toJson());
     return Consulta.fromJson(data as Map<String, dynamic>);
