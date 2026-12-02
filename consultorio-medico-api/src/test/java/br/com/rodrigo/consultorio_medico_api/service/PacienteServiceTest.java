@@ -55,7 +55,7 @@ class PacienteServiceTest {
         PacienteRequest input = criarRequest();
         Paciente paciente = new Paciente();
         PacienteResponse response = new PacienteResponse(UUID.randomUUID(), "Nome Teste", "12345678901",
-                LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO);
+                "(11) 91234-5678", "Rua Teste, 1", LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO);
 
         when(pacienteRepository.existsByCpf(input.cpf())).thenReturn(false);
         when(usuarioRepository.existsByEmail(input.usuario().email())).thenReturn(false);
@@ -119,7 +119,7 @@ class PacienteServiceTest {
         existente.setId(id);
         existente.setCpf(input.cpf());
         PacienteResponse response = new PacienteResponse(id, input.nome(), input.cpf(),
-                input.dataNascimento(), input.genero());
+                input.telefone(), input.endereco(), input.dataNascimento(), input.genero());
 
         when(pacienteRepository.findById(id)).thenReturn(Optional.of(existente));
         when(pacienteRepository.save(existente)).thenReturn(existente);
@@ -162,7 +162,7 @@ class PacienteServiceTest {
         // given
         Paciente paciente = new Paciente();
         PacienteResponse response = new PacienteResponse(UUID.randomUUID(), "João", "12345678901",
-                LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO);
+                "(11) 91234-5678", "Rua Teste, 1", LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO);
 
         when(pacienteRepository.findByCpf("12345678901")).thenReturn(Optional.of(paciente));
         when(pacienteMapper.toOutput(paciente)).thenReturn(response);
@@ -179,7 +179,7 @@ class PacienteServiceTest {
         // given
         Paciente paciente = new Paciente();
         PacienteResponse response = new PacienteResponse(UUID.randomUUID(), "João", "12345678901",
-                LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO);
+                "(11) 91234-5678", "Rua Teste, 1", LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO);
 
         when(pacienteRepository.findAll()).thenReturn(List.of(paciente));
         when(pacienteMapper.toOutputList(List.of(paciente))).thenReturn(List.of(response));

@@ -132,7 +132,7 @@ class SegurancaControllersTest {
     void devePermitirRecepcionistaCadastrarPaciente() throws Exception {
         UUID id = UUID.randomUUID();
         when(pacienteService.save(any())).thenReturn(new PacienteResponse(id, "João", "12345678901",
-                LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO));
+                "(11) 91234-5678", "Rua Teste, 1", LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO));
 
         mockMvc.perform(post("/paciente/cadastro")
                         .with(user("recepcao").roles("RECEPCIONISTA"))
@@ -142,6 +142,8 @@ class SegurancaControllersTest {
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.nome").value("João"))
                 .andExpect(jsonPath("$.cpf").value("12345678901"))
+                .andExpect(jsonPath("$.telefone").value("(11) 91234-5678"))
+                .andExpect(jsonPath("$.endereco").value("Rua Teste, 1"))
                 .andExpect(jsonPath("$.genero").value("MASCULINO"));
 
         ArgumentCaptor<PacienteRequest> captor = ArgumentCaptor.forClass(PacienteRequest.class);
@@ -337,7 +339,7 @@ class SegurancaControllersTest {
     void devePermitirMedicoBuscarPacientePorCpf() throws Exception {
         when(pacienteService.findByCpf("12345678901"))
                 .thenReturn(new PacienteResponse(UUID.randomUUID(), "João", "12345678901",
-                        LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO));
+                        "(11) 91234-5678", "Rua Teste, 1", LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO));
 
         mockMvc.perform(get("/paciente/busca/{cpf}", "12345678901")
                         .with(user("medico").roles("MEDICO")))
@@ -523,7 +525,8 @@ class SegurancaControllersTest {
     void devePermitirRecepcionistaAtualizarPaciente() throws Exception {
         UUID id = UUID.randomUUID();
         when(pacienteService.update(any(), any())).thenReturn(new PacienteResponse(id, "João",
-                "12345678901", LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO));
+                "12345678901", "(11) 91234-5678", "Rua Teste, 1",
+                LocalDate.of(1990, 1, 1), Paciente.Genero.MASCULINO));
 
         mockMvc.perform(put("/paciente/atualizar/{id}", id)
                         .with(user("recepcao").roles("RECEPCIONISTA"))

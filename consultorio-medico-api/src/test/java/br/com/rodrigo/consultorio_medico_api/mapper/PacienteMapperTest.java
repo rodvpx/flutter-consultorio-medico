@@ -42,6 +42,8 @@ class PacienteMapperTest {
         entidade.setId(id);
         entidade.setNome("João");
         entidade.setCpf("12345678901");
+        entidade.setTelefone("(11) 91234-5678");
+        entidade.setEndereco("Rua Teste, 1");
         entidade.setDataNascimento(LocalDate.of(1990, 1, 1));
         entidade.setGenero(Paciente.Genero.MASCULINO);
 
@@ -52,6 +54,8 @@ class PacienteMapperTest {
         assertThat(response.id()).isEqualTo(id);
         assertThat(response.nome()).isEqualTo("João");
         assertThat(response.cpf()).isEqualTo("12345678901");
+        assertThat(response.telefone()).isEqualTo("(11) 91234-5678");
+        assertThat(response.endereco()).isEqualTo("Rua Teste, 1");
         assertThat(response.genero()).isEqualTo(Paciente.Genero.MASCULINO);
     }
 
