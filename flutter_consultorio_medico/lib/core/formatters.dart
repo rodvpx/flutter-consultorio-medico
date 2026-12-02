@@ -1,0 +1,37 @@
+import 'package:flutter/services.dart';
+
+class Formatters {
+  static String _dois(int n) => n.toString().padLeft(2, '0');
+
+  // yyyy-MM-dd (formato da API)
+  static String dataParaApi(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${_dois(d.month)}-${_dois(d.day)}';
+
+  // dd/MM/yyyy (formato de exibição)
+  static String dataParaTela(DateTime d) =>
+      '${_dois(d.day)}/${_dois(d.month)}/${d.year}';
+}
+
+// Máscara (XX) XXXXX-XXXX enquanto o usuário digita.
+class TelefoneInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 11) digits = digits.substring(0, 11);
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i == 0) buffer.write('(');
+      if (i == 2) buffer.write(') ');
+      if (i == 7) buffer.write('-');
+      buffer.write(digits[i]);
+    }
+    final text = buffer.toString();
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+}
