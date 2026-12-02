@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -62,9 +63,20 @@ public class ConsultaController {
             @ApiResponse(responseCode = "404", description = "Paciente não encontrado")
     })
     @GetMapping("/paciente/{pacienteId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'RECEPCIONISTA', 'MEDICO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RECEPCIONISTA')")
     public ResponseEntity<List<ConsultaResponse>> buscarConsultasPorPaciente(@PathVariable UUID pacienteId) {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(consultaService.buscarConsultasPorPaciente(pacienteId));
+    }
+
+    @Operation(summary = "Busca as consultas vinculadas ao usuário autenticado")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Consultas encontradas"),
+            @ApiResponse(responseCode = "404", description = "Perfil associado não encontrado")
+    })
+    @GetMapping("/minhas")
+    @PreAuthorize("hasAnyRole('MEDICO', 'PACIENTE')")
+    public ResponseEntity<List<ConsultaResponse>> buscarMinhasConsultas(Authentication authentication) {
+        return ResponseEntity.ok(consultaService.buscarMinhasConsultas(authentication.getName()));
     }
 }

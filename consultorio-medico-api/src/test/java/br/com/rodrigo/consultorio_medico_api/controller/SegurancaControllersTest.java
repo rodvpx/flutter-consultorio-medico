@@ -273,15 +273,57 @@ class SegurancaControllersTest {
     }
 
     @Test
-    void devePermitirMedicoConsultarConsultasPorPaciente() throws Exception {
-        when(consultaService.buscarConsultasPorPaciente(any())).thenReturn(List.of());
-
+    void deveRetornar403QuandoMedicoTentaConsultarConsultasDeOutroPaciente() throws Exception {
         mockMvc.perform(get("/consulta/paciente/{id}", UUID.randomUUID())
                         .with(user("medico").roles("MEDICO")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.mensagem").value("Acesso negado."));
+
+        verifyNoInteractions(consultaService);
+    }
+
+    @Test
+    void deveRetornar403QuandoPacienteTentaConsultarConsultasPorIdDePerfil() throws Exception {
+        mockMvc.perform(get("/consulta/paciente/{id}", UUID.randomUUID())
+                        .with(user("paciente").roles("PACIENTE")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.mensagem").value("Acesso negado."));
+
+        verifyNoInteractions(consultaService);
+    }
+
+    @Test
+    void devePermitirPacienteConsultarPropriasConsultas() throws Exception {
+        when(consultaService.buscarMinhasConsultas("paciente@example.com")).thenReturn(List.of());
+
+        mockMvc.perform(get("/consulta/minhas")
+                        .with(user("paciente@example.com").roles("PACIENTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isEmpty());
 
-        verify(consultaService).buscarConsultasPorPaciente(any());
+        verify(consultaService).buscarMinhasConsultas("paciente@example.com");
+    }
+
+    @Test
+    void devePermitirMedicoConsultarPropriasConsultas() throws Exception {
+        when(consultaService.buscarMinhasConsultas("medico@example.com")).thenReturn(List.of());
+
+        mockMvc.perform(get("/consulta/minhas")
+                        .with(user("medico@example.com").roles("MEDICO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        verify(consultaService).buscarMinhasConsultas("medico@example.com");
+    }
+
+    @Test
+    void deveRetornar403QuandoRecepcionistaTentaConsultarPropriasConsultas() throws Exception {
+        mockMvc.perform(get("/consulta/minhas")
+                        .with(user("recepcao").roles("RECEPCIONISTA")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.mensagem").value("Acesso negado."));
+
+        verifyNoInteractions(consultaService);
     }
 
     @Test

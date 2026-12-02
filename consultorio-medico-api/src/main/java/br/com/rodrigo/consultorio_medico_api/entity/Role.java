@@ -5,8 +5,8 @@ package br.com.rodrigo.consultorio_medico_api.entity;
  *
  * <p>O valor persistido continua com o prefixo {@code ROLE_} (por exemplo,
  * {@code ROLE_RECEPCIONISTA}), mantendo compatibilidade com os registros criados
- * antes da introdução do enum. O papel {@code PACIENTE} é mantido apenas por
- * compatibilidade com usuários de pacientes já gravados.</p>
+ * antes da introdução do enum. Contas de paciente podem consultar somente as
+ * próprias consultas.</p>
  */
 public enum Role {
     ADMIN,

@@ -6,6 +6,8 @@ import br.com.rodrigo.consultorio_medico_api.entity.Consulta;
 import br.com.rodrigo.consultorio_medico_api.entity.Medico;
 import br.com.rodrigo.consultorio_medico_api.entity.Paciente;
 import br.com.rodrigo.consultorio_medico_api.entity.Recepcionista;
+import br.com.rodrigo.consultorio_medico_api.entity.Role;
+import br.com.rodrigo.consultorio_medico_api.entity.Usuario;
 import br.com.rodrigo.consultorio_medico_api.exception.RecursoNaoEncontradoException;
 import br.com.rodrigo.consultorio_medico_api.exception.RegraDeNegocioException;
 import br.com.rodrigo.consultorio_medico_api.mapper.ConsultaMapper;
@@ -13,6 +15,7 @@ import br.com.rodrigo.consultorio_medico_api.repository.ConsultaRepository;
 import br.com.rodrigo.consultorio_medico_api.repository.MedicoRepository;
 import br.com.rodrigo.consultorio_medico_api.repository.PacienteRepository;
 import br.com.rodrigo.consultorio_medico_api.repository.RecepcionistaRepository;
+import br.com.rodrigo.consultorio_medico_api.repository.UsuarioRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -46,6 +49,9 @@ class ConsultaServiceTest {
 
     @Mock
     private MedicoRepository medicoRepository;
+
+    @Mock
+    private UsuarioRepository usuarioRepository;
 
     @Mock
     private ConsultaMapper consultaMapper;
@@ -222,6 +228,72 @@ class ConsultaServiceTest {
         RecursoNaoEncontradoException ex = assertThrows(RecursoNaoEncontradoException.class,
                 () -> service.buscarConsultasPorPaciente(pacienteId));
         assertEquals("Paciente não encontrado.", ex.getMessage());
+        verify(consultaRepository, never()).findByPaciente(any(Paciente.class));
+    }
+
+    @Test
+    void deveBuscarSomenteConsultasDoPacienteAutenticado() {
+        UUID usuarioId = UUID.randomUUID();
+        Usuario usuario = new Usuario();
+        usuario.setId(usuarioId);
+        usuario.setEmail("paciente@example.com");
+        usuario.setRole(Role.PACIENTE);
+        Paciente paciente = new Paciente();
+        Consulta consulta = new Consulta();
+        ConsultaResponse response = new ConsultaResponse(UUID.randomUUID(), "Paciente", "Médico", "Recepcionista",
+                LocalDateTime.now().plusDays(1), "AGENDADA", null, null);
+
+        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(pacienteRepository.findByUsuario_Id(usuarioId)).thenReturn(Optional.of(paciente));
+        when(consultaRepository.findByPaciente(paciente)).thenReturn(List.of(consulta));
+        when(consultaMapper.toOutputList(List.of(consulta))).thenReturn(List.of(response));
+
+        List<ConsultaResponse> resultado = service.buscarMinhasConsultas(usuario.getEmail());
+
+        assertEquals(List.of(response), resultado);
+        verify(consultaRepository).findByPaciente(paciente);
+        verify(consultaRepository, never()).findByMedico(any(Medico.class));
+    }
+
+    @Test
+    void deveBuscarSomenteConsultasDoMedicoAutenticado() {
+        UUID usuarioId = UUID.randomUUID();
+        Usuario usuario = new Usuario();
+        usuario.setId(usuarioId);
+        usuario.setEmail("medico@example.com");
+        usuario.setRole(Role.MEDICO);
+        Medico medico = new Medico();
+        Consulta consulta = new Consulta();
+        ConsultaResponse response = new ConsultaResponse(UUID.randomUUID(), "Paciente", "Médico", "Recepcionista",
+                LocalDateTime.now().plusDays(1), "AGENDADA", null, null);
+
+        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(medicoRepository.findByUsuario_Id(usuarioId)).thenReturn(Optional.of(medico));
+        when(consultaRepository.findByMedico(medico)).thenReturn(List.of(consulta));
+        when(consultaMapper.toOutputList(List.of(consulta))).thenReturn(List.of(response));
+
+        List<ConsultaResponse> resultado = service.buscarMinhasConsultas(usuario.getEmail());
+
+        assertEquals(List.of(response), resultado);
+        verify(consultaRepository).findByMedico(medico);
+        verify(consultaRepository, never()).findByPaciente(any(Paciente.class));
+    }
+
+    @Test
+    void deveRetornarNaoEncontradoQuandoContaNaoTemPerfilDePaciente() {
+        UUID usuarioId = UUID.randomUUID();
+        Usuario usuario = new Usuario();
+        usuario.setId(usuarioId);
+        usuario.setEmail("paciente@example.com");
+        usuario.setRole(Role.PACIENTE);
+
+        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(pacienteRepository.findByUsuario_Id(usuarioId)).thenReturn(Optional.empty());
+
+        RecursoNaoEncontradoException ex = assertThrows(RecursoNaoEncontradoException.class,
+                () -> service.buscarMinhasConsultas(usuario.getEmail()));
+
+        assertEquals("Perfil de paciente não encontrado.", ex.getMessage());
         verify(consultaRepository, never()).findByPaciente(any(Paciente.class));
     }
 }

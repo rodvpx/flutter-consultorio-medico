@@ -77,8 +77,8 @@ Papéis:
 
 - `ADMIN`: administra usuários e acessa todos os recursos.
 - `RECEPCIONISTA`: cadastra e consulta pacientes, agenda consultas e altera status.
-- `MEDICO`: consulta médicos, busca pacientes, consultas por paciente, históricos com exames e cria históricos e exames.
-- `PACIENTE`: papel legado para usuários de pacientes já existentes, sem permissões administrativas.
+- `MEDICO`: consulta médicos e pacientes, vê somente as próprias consultas e acessa históricos com exames; pode criar históricos e exames.
+- `PACIENTE`: vê somente as próprias consultas, sem permissões administrativas.
 
 ### Matriz de permissões
 
@@ -98,7 +98,8 @@ Papéis:
 | Paciente | `DELETE /paciente/delete/{id}` | ADMIN |
 | Consulta | `POST /consulta/agendar` | ADMIN, RECEPCIONISTA |
 | Consulta | `PUT /consulta/status/{id}` | ADMIN, RECEPCIONISTA |
-| Consulta | `GET /consulta/paciente/{pacienteId}` | ADMIN, RECEPCIONISTA, MEDICO |
+| Consulta | `GET /consulta/paciente/{pacienteId}` | ADMIN, RECEPCIONISTA |
+| Consulta | `GET /consulta/minhas` | MEDICO, PACIENTE (somente consultas do perfil autenticado) |
 | Usuário | `GET /usuario/me` | Qualquer usuário autenticado |
 | Histórico | `POST /historico-medico/criar/{pacienteId}/{medicoId}/{consultaId}` | MEDICO, ADMIN |
 | Histórico | `GET /historico-medico/paciente/{pacienteId}` | MEDICO, ADMIN |
