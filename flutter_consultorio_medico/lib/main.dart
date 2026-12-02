@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'views/smoke_test_screen.dart';
+
 void main() {
   runApp(const ConsultorioApp());
 }
@@ -15,11 +17,7 @@ class ConsultorioApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
       ),
-      home: const Scaffold(
-        body: Center(
-          child: Text('Consultório Médico', style: TextStyle(fontSize: 24)),
-        ),
-      ),
+      home: const SmokeTestScreen(),
     );
   }
 }

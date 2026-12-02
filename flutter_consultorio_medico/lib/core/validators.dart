@@ -1,0 +1,56 @@
+class Validators {
+  static String? nome(String? v) {
+    if (v == null || v.trim().isEmpty) return 'Nome é obrigatório.';
+    if (v.trim().length > 255) {
+      return 'Nome deve ter no máximo 255 caracteres.';
+    }
+    return null;
+  }
+
+  static String? cpf(String? v) {
+    if (v == null || v.trim().isEmpty) return 'CPF é obrigatório.';
+    if (!RegExp(r'^\d{11}$').hasMatch(v.trim())) {
+      return 'CPF inválido. Deve conter 11 dígitos, sem pontuação.';
+    }
+    return null;
+  }
+
+  static String? telefoneOpcional(String? v) {
+    if (v == null || v.trim().isEmpty) return null;
+    if (!RegExp(r'^\(\d{2}\) \d{5}-\d{4}$').hasMatch(v.trim())) {
+      return 'Use o formato (XX) XXXXX-XXXX.';
+    }
+    return null;
+  }
+
+  static String? crm(String? v) {
+    if (v == null || v.trim().isEmpty) return 'CRM é obrigatório.';
+    if (!RegExp(r'^\d{4,6}$').hasMatch(v.trim())) {
+      return 'CRM deve ter de 4 a 6 dígitos.';
+    }
+    return null;
+  }
+
+  static String? email(String? v) {
+    if (v == null || v.trim().isEmpty) return 'E-mail é obrigatório.';
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())) {
+      return 'E-mail inválido.';
+    }
+    return null;
+  }
+
+  static String? senha(String? v) {
+    if (v == null || v.isEmpty) return 'Senha é obrigatória.';
+    if (v.length < 6 || v.length > 100) {
+      return 'Senha deve ter entre 6 e 100 caracteres.';
+    }
+    return null;
+  }
+
+  static String? opcionalMax(String? v, int max, String campo) {
+    if (v != null && v.trim().length > max) {
+      return '$campo deve ter no máximo $max caracteres.';
+    }
+    return null;
+  }
+}
