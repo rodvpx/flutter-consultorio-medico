@@ -30,6 +30,7 @@ class MedicoMapperTest {
         // then
         assertThat(entidade.getNome()).isEqualTo("Dr. Carlos");
         assertThat(entidade.getCrm()).isEqualTo("123456");
+        assertThat(entidade.getTelefone()).isEqualTo("(11) 91234-5678");
         assertThat(entidade.getEspecialidade()).isEqualTo(Medico.Especialidade.CARDIOLOGIA);
         assertThat(entidade.getUsuario().getEmail()).isEqualTo("carlos@example.com");
     }
@@ -42,6 +43,7 @@ class MedicoMapperTest {
         entidade.setId(id);
         entidade.setNome("Dr. Carlos");
         entidade.setCrm("123456");
+        entidade.setTelefone("(11) 91234-5678");
         entidade.setEspecialidade(Medico.Especialidade.CARDIOLOGIA);
         entidade.setDataContratacao(LocalDate.of(2023, 1, 1));
         entidade.setStatus(true);
@@ -53,6 +55,7 @@ class MedicoMapperTest {
         assertThat(response.id()).isEqualTo(id);
         assertThat(response.nome()).isEqualTo("Dr. Carlos");
         assertThat(response.crm()).isEqualTo("123456");
+        assertThat(response.telefone()).isEqualTo("(11) 91234-5678");
         assertThat(response.status()).isTrue();
     }
 

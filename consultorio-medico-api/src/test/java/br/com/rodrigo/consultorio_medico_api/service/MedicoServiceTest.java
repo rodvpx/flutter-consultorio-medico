@@ -56,7 +56,7 @@ class MedicoServiceTest {
         MedicoRequest input = criarRequest();
         Medico medico = new Medico();
         MedicoResponse response = new MedicoResponse(UUID.randomUUID(), "Dr. Teste", "123456",
-                Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true);
+                "(11) 91234-5678", Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true);
 
         when(medicoRepository.existsByCrm(input.crm())).thenReturn(false);
         when(usuarioRepository.existsByEmail(input.usuario().email())).thenReturn(false);
@@ -120,7 +120,7 @@ class MedicoServiceTest {
         existente.setId(id);
         existente.setCrm(input.crm());
         MedicoResponse response = new MedicoResponse(id, input.nome(), input.crm(),
-                input.especialidade(), input.dataContratacao(), input.status());
+                input.telefone(), input.especialidade(), input.dataContratacao(), input.status());
 
         when(medicoRepository.findById(id)).thenReturn(Optional.of(existente));
         when(medicoRepository.save(existente)).thenReturn(existente);
@@ -163,7 +163,7 @@ class MedicoServiceTest {
         // given
         Medico medico = new Medico();
         MedicoResponse response = new MedicoResponse(UUID.randomUUID(), "Dr. Teste", "123456",
-                Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true);
+                "(11) 91234-5678", Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true);
 
         when(medicoRepository.findByCrm("123456")).thenReturn(Optional.of(medico));
         when(medicoMapper.toOutput(medico)).thenReturn(response);
@@ -180,7 +180,7 @@ class MedicoServiceTest {
         // given
         Medico medico = new Medico();
         MedicoResponse response = new MedicoResponse(UUID.randomUUID(), "Dr. Teste", "123456",
-                Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true);
+                "(11) 91234-5678", Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true);
 
         when(medicoRepository.findByNome("Dr. Teste")).thenReturn(List.of(medico));
         when(medicoMapper.toOutputList(List.of(medico))).thenReturn(List.of(response));
@@ -197,7 +197,7 @@ class MedicoServiceTest {
         // given
         Medico medico = new Medico();
         MedicoResponse response = new MedicoResponse(UUID.randomUUID(), "Dr. Teste", "123456",
-                Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true);
+                "(11) 91234-5678", Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true);
 
         when(medicoRepository.findAll()).thenReturn(List.of(medico));
         when(medicoMapper.toOutputList(List.of(medico))).thenReturn(List.of(response));

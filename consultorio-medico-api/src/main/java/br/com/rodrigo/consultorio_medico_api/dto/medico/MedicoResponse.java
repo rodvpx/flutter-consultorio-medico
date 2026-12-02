@@ -9,6 +9,7 @@ public record MedicoResponse(
         UUID id,
         String nome,
         String crm,
+        String telefone,
         Medico.Especialidade especialidade,
         LocalDate dataContratacao,
         Boolean status

@@ -168,7 +168,7 @@ class SegurancaControllersTest {
     void devePermitirAdminCadastrarMedico() throws Exception {
         UUID id = UUID.randomUUID();
         when(medicoService.save(any())).thenReturn(new MedicoResponse(id, "Dr. Carlos", "123456",
-                Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true));
+                "(11) 91234-5678", Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true));
 
         mockMvc.perform(post("/medico/cadastro")
                         .with(user("admin").roles("ADMIN"))
@@ -415,7 +415,7 @@ class SegurancaControllersTest {
     void devePermitirAdminAtualizarMedico() throws Exception {
         UUID id = UUID.randomUUID();
         when(medicoService.update(any(), any())).thenReturn(new MedicoResponse(id, "Dr. Carlos",
-                "123456", Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true));
+                "123456", "(11) 91234-5678", Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true));
 
         mockMvc.perform(put("/medico/atualizar/{id}", id)
                         .with(user("admin").roles("ADMIN"))
@@ -443,7 +443,7 @@ class SegurancaControllersTest {
     @Test
     void devePermitirUsuarioAutenticadoBuscarMedicoPorCrm() throws Exception {
         when(medicoService.findByCrm("123456")).thenReturn(new MedicoResponse(UUID.randomUUID(), "Dr. Carlos",
-                "123456", Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true));
+                "123456", "(11) 91234-5678", Medico.Especialidade.CARDIOLOGIA, LocalDate.of(2023, 1, 1), true));
 
         mockMvc.perform(get("/medico/busca/crm/{crm}", "123456")
                         .with(user("paciente").roles("PACIENTE")))
