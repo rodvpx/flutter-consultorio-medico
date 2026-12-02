@@ -8,9 +8,10 @@ class Validators {
   }
 
   static String? cpf(String? v) {
-    if (v == null || v.trim().isEmpty) return 'CPF é obrigatório.';
-    if (!RegExp(r'^\d{11}$').hasMatch(v.trim())) {
-      return 'CPF inválido. Deve conter 11 dígitos, sem pontuação.';
+    final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty) return 'CPF é obrigatório.';
+    if (digits.length != 11) {
+      return 'CPF inválido. Deve conter 11 dígitos.';
     }
     return null;
   }

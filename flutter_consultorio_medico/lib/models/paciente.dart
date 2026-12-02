@@ -1,3 +1,5 @@
+import '../core/formatters.dart';
+
 enum Genero {
   masculino('MASCULINO', 'Masculino'),
   feminino('FEMININO', 'Feminino'),
@@ -21,6 +23,8 @@ class Paciente {
   final String id;
   final String nome;
   final String cpf;
+  final String? telefone;
+  final String? endereco;
   final DateTime? dataNascimento;
   final Genero? genero;
 
@@ -28,6 +32,8 @@ class Paciente {
     required this.id,
     required this.nome,
     required this.cpf,
+    this.telefone,
+    this.endereco,
     this.dataNascimento,
     this.genero,
   });
@@ -39,8 +45,45 @@ class Paciente {
       id: json['id'] as String,
       nome: json['nome'] as String,
       cpf: json['cpf'] as String,
+      telefone: json['telefone'] as String?,
+      endereco: json['endereco'] as String?,
       dataNascimento: nasc == null ? null : DateTime.parse(nasc),
       genero: Genero.fromApi(gen),
     );
   }
+}
+
+// Dados enviados no cadastro e na atualização.
+class PacienteRequest {
+  final String nome;
+  final String cpf;
+  final String? telefone;
+  final String? endereco;
+  final DateTime? dataNascimento;
+  final Genero? genero;
+  final String email;
+  final String senha;
+
+  PacienteRequest({
+    required this.nome,
+    required this.cpf,
+    this.telefone,
+    this.endereco,
+    this.dataNascimento,
+    this.genero,
+    required this.email,
+    required this.senha,
+  });
+
+  Map<String, dynamic> toJson() => {
+    'nome': nome,
+    'cpf': cpf,
+    'telefone': (telefone == null || telefone!.isEmpty) ? null : telefone,
+    'endereco': (endereco == null || endereco!.isEmpty) ? null : endereco,
+    'dataNascimento': dataNascimento == null
+        ? null
+        : Formatters.dataParaApi(dataNascimento!),
+    'genero': genero?.apiValue,
+    'usuario': {'email': email, 'senha': senha},
+  };
 }
