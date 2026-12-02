@@ -16,14 +16,24 @@ class ConsultaViewModel extends ChangeNotifier {
   String? formError;
   int _requestToken = 0;
 
-  Future<void> carregar(String id) async {
+  Future<void> carregar(String id) => _carregar(
+    () => _service.listarPorPaciente(id),
+    pacienteId: id,
+  );
+
+  Future<void> carregarMinhas() => _carregar(_service.listarMinhas);
+
+  Future<void> _carregar(
+    Future<List<Consulta>> Function() buscar, {
+    String? pacienteId,
+  }) async {
     final requestToken = ++_requestToken;
-    pacienteId = id;
+    this.pacienteId = pacienteId;
     isLoading = true;
     errorMessage = null;
     notifyListeners();
     try {
-      final consultas = await _service.listarPorPaciente(id);
+      final consultas = await buscar();
       if (requestToken != _requestToken) return;
       itens = consultas;
       _ordenar();

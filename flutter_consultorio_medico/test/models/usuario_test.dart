@@ -28,5 +28,8 @@ void main() {
     expect(Papel.medico.podeListarConsultas, isTrue);
     expect(Papel.medico.podeGerenciarConsultas, isFalse);
     expect(Papel.medico.podeGerenciarMedicos, isFalse);
+    expect(Papel.paciente.podeListarConsultas, isTrue);
+    expect(Papel.paciente.podeListarPacientes, isFalse);
+    expect(Papel.paciente.podeGerenciarConsultas, isFalse);
   });
 }

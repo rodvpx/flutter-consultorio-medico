@@ -32,7 +32,8 @@ enum Papel {
   bool get podeListarConsultas =>
       this == Papel.admin ||
       this == Papel.recepcionista ||
-      this == Papel.medico;
+      this == Papel.medico ||
+      this == Papel.paciente;
 
   bool get podeGerenciarConsultas =>
       this == Papel.admin || this == Papel.recepcionista;
