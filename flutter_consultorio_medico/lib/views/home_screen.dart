@@ -2,9 +2,27 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/paciente_view_model.dart';
+import 'pacientes/paciente_list_tab.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Carrega a lista uma vez, após o primeiro frame (nunca dentro do build).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final pacientes = context.read<PacienteViewModel>();
+      pacientes.limpar();
+      pacientes.carregar();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +35,10 @@ class HomeScreen extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.logout),
               tooltip: 'Sair',
-              onPressed: () => context.read<AuthViewModel>().logout(),
+              onPressed: () {
+                context.read<PacienteViewModel>().limpar();
+                context.read<AuthViewModel>().logout();
+              },
             ),
           ],
           bottom: const TabBar(
@@ -29,7 +50,7 @@ class HomeScreen extends StatelessWidget {
         ),
         body: const TabBarView(
           children: [
-            _PlaceholderTab(icon: Icons.people, titulo: 'Pacientes'),
+            PacienteListTab(),
             _PlaceholderTab(icon: Icons.medical_services, titulo: 'Médicos'),
           ],
         ),
