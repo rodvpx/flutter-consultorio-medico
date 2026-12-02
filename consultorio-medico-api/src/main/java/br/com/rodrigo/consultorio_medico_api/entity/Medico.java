@@ -47,7 +47,29 @@ public class Medico {
         PEDIATRIA,
         ORTOPEDIA,
         GINECOLOGIA,
-        DERMATOLOGIA
+        DERMATOLOGIA,
+        CLINICA_GERAL,
+        NEUROLOGIA,
+        PSIQUIATRIA,
+        OFTALMOLOGIA,
+        OTORRINOLARINGOLOGIA,
+        UROLOGIA,
+        ENDOCRINOLOGIA,
+        GASTROENTEROLOGIA,
+        REUMATOLOGIA,
+        PNEUMOLOGIA,
+        NEFROLOGIA,
+        HEMATOLOGIA,
+        ONCOLOGIA,
+        CIRURGIA_GERAL,
+        ANESTESIOLOGIA,
+        RADIOLOGIA,
+        MEDICINA_DO_TRABALHO,
+        GERIATRIA,
+        INFECTOLOGIA,
+        MEDICINA_DE_FAMILIA,
+        CIRURGIA_VASCULAR,
+        COLOPROCTOLOGIA
     }
 
 }
