@@ -6,6 +6,7 @@ import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
 import 'paciente_card.dart';
+import 'paciente_form_screen.dart';
 
 class PacienteListTab extends StatefulWidget {
   const PacienteListTab({super.key});
@@ -100,7 +101,7 @@ class _PacienteListTabState extends State<PacienteListTab> {
                   onRefresh: vm.carregar,
                   child: ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
                     itemCount: vm.itens.length,
                     separatorBuilder: (_, _) =>
                         const Divider(thickness: 1, indent: 8, endIndent: 8),
@@ -112,6 +113,11 @@ class _PacienteListTabState extends State<PacienteListTab> {
             ),
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Novo paciente',
+        onPressed: () => abrirFormularioPaciente(context),
+        child: const Icon(Icons.add),
       ),
     );
   }
