@@ -1,13 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
+import 'package:flutter_consultorio_medico/core/api_client.dart';
 import 'package:flutter_consultorio_medico/main.dart';
+import 'package:flutter_consultorio_medico/viewmodels/auth_view_model.dart';
 
 void main() {
-  testWidgets('a tela inicial exibe o nome do app', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const ConsultorioApp());
+  testWidgets('a tela de login aparece quando não autenticado', (tester) async {
+    final api = ApiClient();
 
-    expect(find.text('Consultório Médico'), findsOneWidget);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<ApiClient>.value(value: api),
+          ChangeNotifierProvider(create: (_) => AuthViewModel(api)),
+        ],
+        child: const ConsultorioApp(),
+      ),
+    );
+
+    expect(find.text('E-mail'), findsOneWidget);
+    expect(find.text('Entrar'), findsOneWidget);
   });
 }

@@ -47,6 +47,13 @@ class Validators {
     return null;
   }
 
+  // Login usa a senha já cadastrada no servidor (inclusive a do ADMIN,
+  // que vem do .env e pode ter menos de 6 caracteres).
+  static String? senhaLogin(String? v) {
+    if (v == null || v.isEmpty) return 'Senha é obrigatória.';
+    return null;
+  }
+
   static String? opcionalMax(String? v, int max, String campo) {
     if (v != null && v.trim().length > max) {
       return '$campo deve ter no máximo $max caracteres.';

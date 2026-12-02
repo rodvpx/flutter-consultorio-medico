@@ -1,9 +1,22 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-import 'views/smoke_test_screen.dart';
+import 'core/api_client.dart';
+import 'viewmodels/auth_view_model.dart';
+import 'views/home_screen.dart';
+import 'views/login_screen.dart';
 
 void main() {
-  runApp(const ConsultorioApp());
+  final api = ApiClient();
+  runApp(
+    MultiProvider(
+      providers: [
+        Provider<ApiClient>.value(value: api),
+        ChangeNotifierProvider(create: (_) => AuthViewModel(api)),
+      ],
+      child: const ConsultorioApp(),
+    ),
+  );
 }
 
 class ConsultorioApp extends StatelessWidget {
@@ -17,7 +30,10 @@ class ConsultorioApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
       ),
-      home: const SmokeTestScreen(),
+      home: Consumer<AuthViewModel>(
+        builder: (context, auth, _) =>
+            auth.isAuthenticated ? const HomeScreen() : const LoginScreen(),
+      ),
     );
   }
 }
