@@ -16,10 +16,8 @@ class ConsultaViewModel extends ChangeNotifier {
   String? formError;
   int _requestToken = 0;
 
-  Future<void> carregar(String id) => _carregar(
-    () => _service.listarPorPaciente(id),
-    pacienteId: id,
-  );
+  Future<void> carregar(String id) =>
+      _carregar(() => _service.listarPorPaciente(id), pacienteId: id);
 
   Future<void> carregarMinhas() => _carregar(_service.listarMinhas);
 

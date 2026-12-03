@@ -44,6 +44,8 @@ docker compose up -d --build
 
 A API sobe em `http://localhost:8080`. A documentação interativa fica em `http://localhost:8080/swagger-ui/index.html`.
 
+Na primeira inicialização, a API cria o ADMIN configurado no `.env` e os dados de demonstração descritos abaixo. O processo é idempotente: reiniciar a API não duplica os registros.
+
 Para parar:
 
 ```bash
@@ -65,8 +67,23 @@ docker compose down -v
 | `POSTGRES_PASSWORD` | Senha do PostgreSQL |
 | `ADMIN_EMAIL` | E-mail do primeiro usuário ADMIN |
 | `ADMIN_PASSWORD` | Senha do primeiro usuário ADMIN |
+| `DEMO_DATA_BOOTSTRAP_ENABLED` | Cria os dados de demonstração na primeira inicialização (`true` por padrão) |
 
 O `.env` não é versionado. Use o `.env.example` como modelo. O ADMIN inicial é criado na primeira inicialização apenas se o e-mail ainda não existir. Depois disso, novos recepcionistas e médicos são cadastrados por um ADMIN.
+
+## Dados de demonstração
+
+Na primeira inicialização, a classe `DemoDataBootstrap` cria pacientes, médicos, uma recepcionista e consultas de exemplo. Ela procura cada registro pelo CPF, CRM ou e-mail antes de inserir, então a operação pode rodar em todo boot sem duplicar dados. Para desativar, defina `DEMO_DATA_BOOTSTRAP_ENABLED=false`.
+
+| Perfil | E-mail | Senha |
+| --- | --- | --- |
+| RECEPCIONISTA | `recepcao@consultorio.local` | `demo123` |
+| MEDICO | `medico@consultorio.local` | `demo123` |
+| MEDICA | `medica@consultorio.local` | `demo123` |
+| PACIENTE | `paciente@consultorio.local` | `demo123` |
+| Outros pacientes | `maria@consultorio.local`, `pedro@consultorio.local`, `lucas@consultorio.local` | `demo123` |
+
+O ADMIN usa `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `.env`. As senhas `demo123` são apenas para demonstração e não devem ser usadas em produção.
 
 ## Autenticação e permissões
 

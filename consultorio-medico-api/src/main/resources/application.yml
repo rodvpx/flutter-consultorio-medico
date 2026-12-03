@@ -15,3 +15,5 @@ spring:
 app:
   admin:
     bootstrap-enabled: ${ADMIN_BOOTSTRAP_ENABLED:true}
+  demo-data:
+    bootstrap-enabled: ${DEMO_DATA_BOOTSTRAP_ENABLED:true}
