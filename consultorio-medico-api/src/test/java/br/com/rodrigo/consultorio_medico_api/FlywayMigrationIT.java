@@ -25,7 +25,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(properties = {
         "spring.jpa.hibernate.ddl-auto=validate",
         "spring.flyway.enabled=true",
-        "app.admin.bootstrap-enabled=false"
+        "app.admin.bootstrap-enabled=false",
+        "app.demo-data.bootstrap-enabled=false"
 })
 class FlywayMigrationIT {
 

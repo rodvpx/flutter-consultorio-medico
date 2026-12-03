@@ -14,5 +14,5 @@ class ApiConfig {
   // A API exige o objeto "usuario" no PUT, mas o ignora ao atualizar.
   static const String usuarioPlaceholderEmail =
       'sem-alteracao@consultorio.local';
-  static const String usuarioPlaceholderSenha = '123456';
+  static const String usuarioPlaceholderSenha = 'nao-usada';
 }
