@@ -168,6 +168,8 @@ class _MedicoFormScreenState extends State<MedicoFormScreen> {
             const SizedBox(height: 16),
             DropdownButtonFormField<Especialidade>(
               initialValue: _especialidade,
+              isExpanded: true,
+              menuMaxHeight: 320,
               decoration: InputDecoration(
                 labelText: 'Especialidade',
                 border: const OutlineInputBorder(),

@@ -98,8 +98,7 @@ class _RecepcionistaListTabState extends State<RecepcionistaListTab> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
                   itemCount: vm.itens.length,
-                  separatorBuilder: (_, _) =>
-                      const Divider(thickness: 1, indent: 8, endIndent: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, index) =>
                       RecepcionistaCard(recepcionista: vm.itens[index]),
                 ),
