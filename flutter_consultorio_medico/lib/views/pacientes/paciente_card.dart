@@ -20,6 +20,7 @@ class PacienteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
     final temTelefone =
         paciente.telefone != null && paciente.telefone!.isNotEmpty;
     final cpfFormatado = Formatters.cpfParaTela(paciente.cpf);
@@ -37,7 +38,7 @@ class PacienteCard extends StatelessWidget {
       background: podeEditar
           ? Container(
               // arrastar para a direita edita
-              color: Colors.blue,
+              color: cores.primary,
               alignment: Alignment.centerLeft,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: const Icon(Icons.edit, color: Colors.white),
@@ -46,7 +47,7 @@ class PacienteCard extends StatelessWidget {
       secondaryBackground: podeExcluir
           ? Container(
               // arrastar para a esquerda exclui
-              color: Colors.red,
+              color: cores.error,
               alignment: Alignment.centerRight,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: const Icon(Icons.delete, color: Colors.white),
@@ -79,11 +80,15 @@ class PacienteCard extends StatelessWidget {
         return ok; // true remove o item da tela
       },
       child: Card(
-        elevation: 3,
-        margin: const EdgeInsets.symmetric(vertical: 8),
         child: ListTile(
-          leading: const Icon(Icons.person, size: 32),
-          title: Text(paciente.nome),
+          leading: CircleAvatar(
+            backgroundColor: cores.primaryContainer,
+            child: Icon(Icons.person, color: cores.onPrimaryContainer),
+          ),
+          title: Text(
+            paciente.nome,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           subtitle: Text(
             temTelefone
                 ? 'CPF: $cpfFormatado\nTelefone: ${paciente.telefone}'

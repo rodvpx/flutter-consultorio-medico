@@ -1,12 +1,13 @@
 enum Papel {
-  admin('ADMIN'),
-  recepcionista('RECEPCIONISTA'),
-  medico('MEDICO'),
-  paciente('PACIENTE');
+  admin('ADMIN', 'Administrador'),
+  recepcionista('RECEPCIONISTA', 'Recepcionista'),
+  medico('MEDICO', 'Médico'),
+  paciente('PACIENTE', 'Paciente');
 
   final String apiValue;
+  final String label;
 
-  const Papel(this.apiValue);
+  const Papel(this.apiValue, this.label);
 
   static Papel fromApi(String value) {
     return Papel.values.firstWhere(

@@ -49,6 +49,7 @@ class ConsultorioApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cores = ColorScheme.fromSeed(seedColor: Colors.teal);
     return MaterialApp(
       title: 'Consultório Médico',
       debugShowCheckedModeBanner: false,
@@ -56,7 +57,40 @@ class ConsultorioApp extends StatelessWidget {
       supportedLocales: const [Locale('pt', 'BR')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        colorScheme: cores,
+        appBarTheme: AppBarTheme(
+          backgroundColor: cores.primary,
+          foregroundColor: cores.onPrimary,
+          elevation: 0,
+          centerTitle: false,
+        ),
+        cardTheme: CardThemeData(
+          elevation: 0,
+          color: cores.surfaceContainerLow,
+          margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: cores.outlineVariant),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: cores.surfaceContainerHighest.withValues(alpha: 0.35),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: cores.primary,
+            foregroundColor: cores.onPrimary,
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        floatingActionButtonTheme: FloatingActionButtonThemeData(
+          backgroundColor: cores.primary,
+          foregroundColor: cores.onPrimary,
+        ),
       ),
       home: Consumer<AuthViewModel>(
         builder: (context, auth, _) =>

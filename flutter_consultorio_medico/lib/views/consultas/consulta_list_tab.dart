@@ -6,6 +6,7 @@ import '../../models/consulta.dart';
 import '../../models/usuario.dart';
 import '../../viewmodels/auth_view_model.dart';
 import '../../viewmodels/consulta_view_model.dart';
+import '../../viewmodels/medico_view_model.dart';
 import '../../viewmodels/paciente_view_model.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
@@ -116,11 +117,7 @@ class _ConsultaListTabState extends State<ConsultaListTab> {
                 ? const Center(
                     child: Text('Selecione um paciente para listar consultas.'),
                   )
-                : _listaConsultas(
-                    consultas,
-                    papel,
-                    pacienteId: selecionado,
-                  ),
+                : _listaConsultas(consultas, papel, pacienteId: selecionado),
           ),
         ],
       ),
@@ -203,15 +200,31 @@ class _ConsultaListTabState extends State<ConsultaListTab> {
             : 'Nenhuma consulta encontrada.',
       );
     }
+    // A API não devolve a especialidade na consulta; ela é buscada na lista de médicos.
+    final medicos = context.watch<MedicoViewModel>().itens;
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 80),
       itemCount: vm.itens.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 4),
-      itemBuilder: (context, index) => _ConsultaCard(
-        consulta: vm.itens[index],
-        podeAlterarStatus: papel.podeGerenciarConsultas,
-        mostrarPaciente: papel == Papel.medico,
-      ),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final consulta = vm.itens[index];
+        String? especialidade;
+        for (final medico in medicos) {
+          final mesmoNome =
+              medico.nome.trim().toLowerCase() ==
+              consulta.medicoNome.trim().toLowerCase();
+          if (mesmoNome) {
+            especialidade = medico.especialidade?.label;
+            break;
+          }
+        }
+        return _ConsultaCard(
+          consulta: consulta,
+          podeAlterarStatus: papel.podeGerenciarConsultas,
+          mostrarPaciente: papel == Papel.medico,
+          especialidadeMedico: especialidade,
+        );
+      },
     );
   }
 }
@@ -220,37 +233,97 @@ class _ConsultaCard extends StatelessWidget {
   final Consulta consulta;
   final bool podeAlterarStatus;
   final bool mostrarPaciente;
+  final String? especialidadeMedico;
 
   const _ConsultaCard({
     required this.consulta,
     required this.podeAlterarStatus,
     this.mostrarPaciente = false,
+    this.especialidadeMedico,
   });
 
   @override
   Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    final textos = Theme.of(context).textTheme;
     final data = Formatters.dataParaTela(consulta.dataHora);
     final hora =
         '${consulta.dataHora.hour.toString().padLeft(2, '0')}:'
         '${consulta.dataHora.minute.toString().padLeft(2, '0')}';
-    final detalhes = [
-      if (mostrarPaciente) 'Paciente: ${consulta.pacienteNome}',
-      'Status: ${consulta.status.label}',
-      if (consulta.motivoCancelamento != null)
-        'Motivo do cancelamento: ${consulta.motivoCancelamento}',
-      if (consulta.observacoes != null)
-        'Observações: ${consulta.observacoes}',
-    ];
+    final titulo = mostrarPaciente
+        ? consulta.pacienteNome
+        : _nomeMedicoComTratamento(consulta.medicoNome);
+
     return Card(
-      child: ListTile(
-        leading: const Icon(Icons.event),
-        title: Text(
-          '${mostrarPaciente ? consulta.pacienteNome : consulta.medicoNome} · $data às $hora',
-        ),
-        subtitle: Text(detalhes.join('\n')),
-        isThreeLine: detalhes.length > 1,
-        trailing: podeAlterarStatus
-            ? PopupMenuButton<StatusConsulta>(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: cores.primaryContainer,
+              child: Icon(
+                mostrarPaciente ? Icons.person : Icons.medical_services,
+                size: 20,
+                color: cores.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    titulo,
+                    style: textos.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (!mostrarPaciente && especialidadeMedico != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      especialidadeMedico!,
+                      style: textos.bodySmall?.copyWith(
+                        color: cores.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                  if (mostrarPaciente) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      _nomeMedicoComTratamento(consulta.medicoNome),
+                      style: textos.bodySmall?.copyWith(
+                        color: cores.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  Text('$data às $hora', style: textos.bodyMedium),
+                  const SizedBox(height: 6),
+                  _StatusChip(status: consulta.status),
+                  if (consulta.motivoCancelamento != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Motivo do cancelamento: ${consulta.motivoCancelamento}',
+                      style: textos.bodySmall?.copyWith(color: cores.error),
+                    ),
+                  ],
+                  if (consulta.observacoes != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Observações: ${consulta.observacoes}',
+                      style: textos.bodySmall?.copyWith(
+                        color: cores.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (podeAlterarStatus)
+              PopupMenuButton<StatusConsulta>(
                 tooltip: 'Alterar status',
                 onSelected: (status) async {
                   final vm = context.read<ConsultaViewModel>();
@@ -274,9 +347,66 @@ class _ConsultaCard extends StatelessWidget {
                       ),
                     )
                     .toList(),
-              )
-            : null,
+              ),
+          ],
+        ),
       ),
     );
   }
+}
+
+class _StatusChip extends StatelessWidget {
+  final StatusConsulta status;
+
+  const _StatusChip({required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    final (fundo, texto) = switch (status) {
+      StatusConsulta.agendada => (
+        cores.primaryContainer,
+        cores.onPrimaryContainer,
+      ),
+      StatusConsulta.cancelada => (
+        cores.errorContainer,
+        cores.onErrorContainer,
+      ),
+      StatusConsulta.realizada => (
+        cores.secondaryContainer,
+        cores.onSecondaryContainer,
+      ),
+      StatusConsulta.finalizada => (
+        cores.surfaceContainerHighest,
+        cores.onSurfaceVariant,
+      ),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: fundo,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        status.label,
+        style: TextStyle(
+          color: texto,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+// A API pode devolver o nome já com tratamento; evita "Dr(a). Dr. ...".
+String _nomeMedicoComTratamento(String nome) {
+  final limpo = nome.trim();
+  final minusculo = limpo.toLowerCase();
+  if (minusculo.startsWith('dr.') ||
+      minusculo.startsWith('dra.') ||
+      minusculo.startsWith('dr(a)')) {
+    return limpo;
+  }
+  return 'Dr(a). $limpo';
 }
