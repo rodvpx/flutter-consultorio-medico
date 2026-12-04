@@ -5,12 +5,11 @@
 - **Disciplina:** Programação Avançada II
 - **Instituição:** Instituto Federal Goiano — Campus Urutaí
 - **Autor:** Rodrigo Simão
-- **Repositório:** <https://github.com/rodvpx/flutter-consultorio-medico>
 - **API original:** <https://github.com/rodvpx/consultorio-medico-api>
 
 ## Sobre o projeto
 
-Aplicativo para auxiliar a rotina administrativa de um consultório médico. O sistema permite autenticar usuários, cadastrar e manter pacientes, médicos e recepcionistas, agendar consultas e acompanhar seus status. A interface se adapta ao papel do usuário — administrador, recepcionista, médico ou paciente — e a API valida as permissões em todas as requisições.
+Aplicativo para auxiliar a rotina administrativa de um consultório médico. O sistema permite autenticar usuários, cadastrar e manter pacientes, médicos e recepcionistas, agendar consultas e acompanhar seus status. A interface se adapta ao papel do usuário: administrador, recepcionista, médico ou paciente. E a API valida as permissões em todas as requisições.
 
 O aplicativo foi implementado em Flutter com o padrão MVVM, gerenciamento de estado com Provider e consumo de uma API REST por meio do pacote `http`.
 
