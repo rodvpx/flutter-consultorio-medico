@@ -25,7 +25,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * Cria dados fictícios para a apresentação na primeira inicialização.
+ * Cria dados fictícios para demonstração na primeira inicialização.
  *
  * <p>A operação é idempotente: cada cadastro é procurado pelo identificador
  * único (CPF, CRM ou e-mail) antes de ser criado. Assim, reiniciar a API não

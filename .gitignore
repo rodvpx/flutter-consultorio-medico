@@ -1,5 +1,6 @@
 # Documentação interna do projeto (não versionada)
-/docs/
+/docs/*
+!/docs/imagens/
 
 # Segredos e variáveis de ambiente
 .env
